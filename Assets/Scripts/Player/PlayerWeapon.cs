@@ -10,6 +10,8 @@ namespace Bardent.Player
         [SerializeField] private GameObject bulletPrefab;
         [SerializeField] private Transform firePoint;
         [SerializeField] private float fireRate = 0.1f;
+        [SerializeField] private GameObject weapon;
+        [SerializeField] private GameObject gunPrefab;
         private float fireCooldown;
         [SerializeField] private WeaponRecoil weaponRecoil;
 
@@ -29,6 +31,7 @@ namespace Bardent.Player
 
             if (Input.GetMouseButton(0) && fireCooldown <= 0f)
             {
+
                 Shoot();
                 fireCooldown = fireRate;
                 currentWeapon.TriggerDown();
@@ -39,6 +42,7 @@ namespace Bardent.Player
             if (Input.GetKey(KeyCode.LeftShift))
             {
                 weaponRecoil.SetState("Run");
+                weapon.transform.localPosition = Vector3.Lerp(weapon.transform.localPosition, new Vector3(0, 0, 0), Time.deltaTime * 15f);
             }
             else if (isMoving)
             {
@@ -46,6 +50,7 @@ namespace Bardent.Player
                     weaponRecoil.SetState("Walk ADS");
                 else
                     weaponRecoil.SetState("Walk");
+                weapon.transform.localPosition = Vector3.Lerp(weapon.transform.localPosition, new Vector3(0, 0, 0), Time.deltaTime * 15f);
             }
             else
             {
@@ -53,6 +58,12 @@ namespace Bardent.Player
                     weaponRecoil.SetState("Idle ADS");
                 else
                     weaponRecoil.SetState("Idle");
+                weapon.transform.localPosition =Vector3.Lerp(weapon.transform.localPosition, new Vector3( 0.2f, 0, 0), Time.deltaTime * 15f);
+            }
+
+            if (Input.GetMouseButtonUp(0))
+            {
+                
             }
         }
         void Shoot()
