@@ -7,9 +7,9 @@ public class WeaponRecoil : MonoBehaviour
     public WeaponConfigSO config;
 
     [Header("References")]
-    public Transform firePoint;       
-    public Camera playerCamera;       
-    public Transform weaponModel;    
+    public Transform firePoint;
+    public Camera playerCamera;
+    public Transform weaponModel;
 
     [Header("State")]
     public string startStateName = "Idle";
@@ -43,7 +43,7 @@ public class WeaponRecoil : MonoBehaviour
         currentSpread = currentState.baseSpreadAngle;
     }
 
-    void Update()
+    void LateUpdate()
     {
         bool wantFire = false;
         if (config.fireMode == WeaponConfigSO.WeaponFireMode.Automatic)

@@ -28,16 +28,8 @@ namespace Bardent.Player
         {
             if (currentWeapon == null) return;
             fireCooldown -= Time.deltaTime;
-
-            if (Input.GetMouseButton(0) && fireCooldown <= 0f)
-            {
-
-                Shoot();
-                fireCooldown = fireRate;
-                currentWeapon.TriggerDown();
-            }
             bool isADS = Input.GetMouseButton(1);
-            bool isMoving = Input.GetKey(KeyCode.W);
+            bool isMoving = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.D);
 
             if (Input.GetKey(KeyCode.LeftShift))
             {
@@ -46,6 +38,8 @@ namespace Bardent.Player
             }
             else if (isMoving)
             {
+                if (Input.GetMouseButton(0))
+                    Debug.Log("Shooting while moving");
                 if (isADS)
                     weaponRecoil.SetState("Walk ADS");
                 else
@@ -55,15 +49,20 @@ namespace Bardent.Player
             else
             {
                 if (isADS)
+                {
+                    Debug.Log("ADS");
                     weaponRecoil.SetState("Idle ADS");
+                }
                 else
                     weaponRecoil.SetState("Idle");
-                weapon.transform.localPosition =Vector3.Lerp(weapon.transform.localPosition, new Vector3( 0.2f, 0, 0), Time.deltaTime * 15f);
+                weapon.transform.localPosition = Vector3.Lerp(weapon.transform.localPosition, new Vector3(0.2f, 0, 0), Time.deltaTime * 15f);
             }
-
-            if (Input.GetMouseButtonUp(0))
+            if (Input.GetMouseButton(0) && fireCooldown <= 0f)
             {
-                
+
+                Shoot();
+                fireCooldown = fireRate;
+                currentWeapon.TriggerDown();
             }
         }
         void Shoot()
@@ -90,6 +89,3 @@ namespace Bardent.Player
 
     }
 }
-
-
-

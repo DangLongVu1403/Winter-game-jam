@@ -94,17 +94,17 @@ public class TopDownLegIK : MonoBehaviour
         float fixedX = upper.localPosition.x;
 
         // upper
-        //upper.localPosition = new Vector3(fixedX, 0f, 0f);
+        upper.localPosition = new Vector3(fixedX, 0f, 0f);
         upper.localScale = new Vector3(upperOriginalX, length, 1f);
-        upper.localPosition = new Vector3(fixedX, (length - baseLength) * 0.5f * direction, 0f);
+        //upper.localPosition = new Vector3(fixedX, (length - baseLength) * 0.5f * direction/2, 0f);
 
         // lower nối cuối upper
-        Vector3 upperEnd = upper.localPosition + Vector3.up * length * direction;
+        Vector3 upperEnd = upper.localPosition + Vector3.up * length * direction/2;
         lower.localPosition = upperEnd;
         lower.localScale = new Vector3(lowerOriginalX, length, 1f);
 
         // foot cuối lower
-        Vector3 lowerEnd = lower.localPosition + Vector3.up * length * direction;
+        Vector3 lowerEnd = lower.localPosition + Vector3.up * length * direction/2;
         foot.localPosition = lowerEnd;
     }
 
