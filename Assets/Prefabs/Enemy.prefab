@@ -76,6 +76,12 @@ MonoBehaviour:
   speed: 0.05
   damage: 3
   health: 100
+  deathEffectPrefab: {fileID: 8921837909078031104, guid: caece2167348a10429ded3fd66de2c7c, type: 3}
+  objectMagazinePrefab: {fileID: 6508235629348700552, guid: e304e0be01c988c4e9b4c52f35bc6fa9, type: 3}
+  objectGunPrefab: {fileID: 496438221141847505, guid: 1b2047b07a7789346bc667f20efe29ca, type: 3}
+  rifle: {fileID: 21300000, guid: 2613ea7b9ceaf914d9eb05a70b4d0fba, type: 3}
+  shotgun: {fileID: 21300000, guid: 797eaf8bbbc0f074f9c109d0947f8988, type: 3}
+  pistol: {fileID: 21300000, guid: 483bd76b3ee75ea40a71ee4d3f2e23d8, type: 3}
 --- !u!1 &1929247204112533693
 GameObject:
   m_ObjectHideFlags: 0

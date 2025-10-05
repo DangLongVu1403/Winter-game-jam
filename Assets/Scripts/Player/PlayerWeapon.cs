@@ -11,15 +11,24 @@ namespace Bardent.Player
         [SerializeField] private Transform firePoint;
         [SerializeField] private float fireRate = 0.1f;
         [SerializeField] private GameObject weapon;
-        [SerializeField] private GameObject gunPrefab;
         private float fireCooldown;
         [SerializeField] private WeaponRecoil weaponRecoil;
+        [SerializeField] private GunController gunController;
 
 
         private IWeapon currentWeapon;
 
         private void Awake()
         {
+            if (gunController == null)
+                gunController = GetComponent<GunController>() ?? GetComponentInParent<GunController>();
+
+            if (gunController == null)
+            {
+                Debug.LogError("WeaponRecoil: gunController null");
+                enabled = false;
+                return;
+            }
             if (currentWeaponComponent != null)
                 currentWeapon = currentWeaponComponent as IWeapon;
         }
@@ -38,8 +47,6 @@ namespace Bardent.Player
             }
             else if (isMoving)
             {
-                if (Input.GetMouseButton(0))
-                    Debug.Log("Shooting while moving");
                 if (isADS)
                     weaponRecoil.SetState("Walk ADS");
                 else
@@ -59,11 +66,17 @@ namespace Bardent.Player
             }
             if (Input.GetMouseButton(0) && fireCooldown <= 0f)
             {
-
-                Shoot();
-                fireCooldown = fireRate;
-                currentWeapon.TriggerDown();
+                if (gunController.useBullet())
+                {
+                    Shoot();
+                    fireCooldown = fireRate;
+                    currentWeapon.TriggerDown();
+                }
+                else
+                {
+                }
             }
+
         }
         void Shoot()
         {

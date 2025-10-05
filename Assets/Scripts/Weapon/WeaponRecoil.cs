@@ -29,9 +29,22 @@ public class WeaponRecoil : MonoBehaviour
     private int patternIndex = 0;
 
     private Quaternion cameraOriginalLocalRot;
+    [SerializeField] private GunController gunController;
+
+    // ✅ flag chống bắn nhiều viên khi chỉ nhấn 1 lần
+    private bool firedThisClick = false;
 
     void Start()
     {
+        if (gunController == null)
+            gunController = GetComponent<GunController>() ?? GetComponentInParent<GunController>();
+
+        if (gunController == null)
+        {
+            Debug.LogError("WeaponRecoil: gunController null");
+            enabled = false;
+            return;
+        }
         if (config == null) { Debug.LogError("WeaponRecoil: config null"); enabled = false; return; }
         if (playerCamera == null) { Debug.LogError("WeaponRecoil: playerCamera null"); enabled = false; return; }
         if (weaponModel == null) Debug.LogWarning("WeaponRecoil: weaponModel is null (kickback disabled)");
@@ -46,23 +59,43 @@ public class WeaponRecoil : MonoBehaviour
     void LateUpdate()
     {
         bool wantFire = false;
+
         if (config.fireMode == WeaponConfigSO.WeaponFireMode.Automatic)
+        {
+            // giữ chuột để bắn liên tục
             wantFire = Input.GetButton("Fire1");
+        }
         else
-            wantFire = Input.GetButtonDown("Fire1");
+        {
+            // nhấn chuột chỉ bắn 1 viên
+            wantFire = Input.GetButton("Fire1");
+        }
 
         fireCooldown -= Time.deltaTime;
 
         if (wantFire && fireCooldown <= 0f)
         {
-            Shoot();
-            isFiring = true;
+            if (config.fireMode == WeaponConfigSO.WeaponFireMode.Automatic || !firedThisClick)
+            {
+                if (gunController.useBullet())
+                {
+                    Shoot();
+                    isFiring = true;
+                    firedThisClick = true; 
+                }
+                else
+                {
+                    gunController.loadBullet();
+                }
+            }
         }
         else if (!wantFire)
         {
             isFiring = false;
+            firedThisClick = false; // reset khi nhả chuột
         }
 
+        // Xử lý recoil decay
         float decayTime = isFiring ? currentState.recoilTriggerDownDecayTime : currentState.recoilTriggerUpDecayTime;
         float decayRate = decayTime > 0f ? (1f / decayTime) : 999f;
         currentSpread = Mathf.MoveTowards(currentSpread, currentState.baseSpreadAngle, decayRate * Time.deltaTime);
@@ -73,14 +106,23 @@ public class WeaponRecoil : MonoBehaviour
 
         if (weaponModel != null)
         {
-            weaponTargetLocalPos = Vector3.SmoothDamp(weaponModel.localPosition, weaponTargetLocalPos, ref weaponVelocity, Mathf.Max(0.0001f, 1f / config.weaponKickReturnSpeed));
-            weaponModel.localPosition = Vector3.SmoothDamp(weaponModel.localPosition, weaponTargetLocalPos == Vector3.zero ? weaponOriginalLocalPos : weaponTargetLocalPos, ref weaponVelocity, Mathf.Max(0.0001f, 1f / config.weaponKickReturnSpeed));
+            weaponTargetLocalPos = Vector3.SmoothDamp(
+                weaponModel.localPosition,
+                weaponTargetLocalPos,
+                ref weaponVelocity,
+                Mathf.Max(0.0001f, 1f / config.weaponKickReturnSpeed));
+
+            weaponModel.localPosition = Vector3.SmoothDamp(
+                weaponModel.localPosition,
+                weaponTargetLocalPos == Vector3.zero ? weaponOriginalLocalPos : weaponTargetLocalPos,
+                ref weaponVelocity,
+                Mathf.Max(0.0001f, 1f / config.weaponKickReturnSpeed));
         }
     }
 
     void Shoot()
     {
-        fireCooldown = 60f / config.roundsPerMinute;
+        fireCooldown = 0.5f;
 
         Vector3 shootDir = playerCamera.transform.forward;
 
@@ -115,8 +157,8 @@ public class WeaponRecoil : MonoBehaviour
         {
             weaponTargetLocalPos = weaponOriginalLocalPos - weaponModel.localRotation * Vector3.forward * config.weaponKickback;
         }
-
     }
+
     public void SetState(string stateName)
     {
         foreach (var s in config.recoilStates)

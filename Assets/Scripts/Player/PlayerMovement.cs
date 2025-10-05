@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 public class PlayerMovement : MonoBehaviour {
-    [SerializeField] private float speed = 5f; 
+    [SerializeField] private float speed = 2.5f; 
     public Vector3 movement;
     private PlayerController playerController;
     void Awake() 

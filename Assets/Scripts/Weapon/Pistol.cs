@@ -5,14 +5,14 @@ namespace Bardent.Weapon
     [RequireComponent(typeof(AudioSource))]
     public class Pistol : MonoBehaviour, IWeapon
     {
-        private AudioSource audioSource;
+        [SerializeField] private AudioClip shotSound;
         private void Awake()
         {
-            audioSource = GetComponent<AudioSource>();
+            
         }
         public void TriggerDown()
         {
-            audioSource.Play();
+            AudioManager.instance.PlaySFX(shotSound);
         }
     }
 }
